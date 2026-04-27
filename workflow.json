@@ -1,0 +1,207 @@
+{
+  "name": "2nd task",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "set-reminder",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -832,
+        -480
+      ],
+      "id": "38f4f83e-431d-43aa-bc4a-d543ec90ae8d",
+      "name": "Webhook",
+      "webhookId": "70bdd0d1-3af2-4102-b69b-7bde72879f0e"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $json.body.tasks.map(t => {\n  return {\n    task: t.task,\n    delaySeconds: Number(t.delay_minutes) * 60,\n    timestamp: new Date().toISOString()\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -640,
+        -368
+      ],
+      "id": "9f33051f-3008-449c-bce4-e44ecb3bc8b2",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "amount": 0
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -416,
+        -400
+      ],
+      "id": "09660cea-e190-4e6a-abbf-ad27e22b171e",
+      "name": "Wait",
+      "webhookId": "c4b61f6b-c90c-4191-aa10-4994a984bdcc"
+    },
+    {
+      "parameters": {
+        "chatId": "=1245535907",
+        "text": "=Health Reminder \nTask: {{$json[\"task\"]}}  \nThis is not medical advice",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        336,
+        -464
+      ],
+      "id": "c54b729b-5ac5-4687-add7-05ea29aec5e7",
+      "name": "Send a text message",
+      "webhookId": "76fba333-dbd0-49e6-920d-a8df55116877",
+      "credentials": {
+        "telegramApi": {
+          "id": "BtHfLfXw3WHSg0IJ",
+          "name": "demo"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "93257f3e-900c-4f0e-bff6-1c79f91a3ee4",
+              "name": "task",
+              "value": "={{ $json.task }}",
+              "type": "string"
+            },
+            {
+              "id": "ab3bd7b8-720a-497d-8a5c-a845eb2d9cac",
+              "name": "delay",
+              "value": "={{ $json.delaySeconds }}",
+              "type": "number"
+            },
+            {
+              "id": "bc95f022-35e2-4088-b5c6-c6922ff64d8e",
+              "name": "timestamp",
+              "value": "={{ $json.timestamp }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -208,
+        -288
+      ],
+      "id": "37fb20ef-bf05-4c59-a4d3-ebcf52df8c81",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "collection": "day",
+        "fields": "=task,delay,timestamp",
+        "options": {
+          "dateFields": "",
+          "useDotNotation": false
+        }
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        48,
+        -448
+      ],
+      "id": "99d92ead-9e1a-4cda-881d-32143fb86c40",
+      "name": "Insert documents",
+      "credentials": {
+        "mongoDb": {
+          "id": "T25MilGebti1IICw",
+          "name": "new"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        []
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Insert documents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert documents": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f9050b6a-4a51-46cc-9075-5f326b73ed35",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2961caebfa0b846d2c206e6b0add8ea81988f36e6daf637927eb19bb447072ba"
+  },
+  "id": "Fj1eNDh0nW16SDIs",
+  "tags": []
+}

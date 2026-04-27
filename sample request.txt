@@ -1,0 +1,6 @@
+{
+  "tasks": [
+    { "task": "Drink water", "delay_minutes": 30 },
+    { "task": "Walk", "delay_minutes": 60 }
+  ]
+}
